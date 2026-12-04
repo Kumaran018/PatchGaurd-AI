@@ -1,0 +1,71 @@
+rules:
+  - id: patchguard.python.sqli-cursor-execute
+    languages: [python]
+    severity: ERROR
+    message: Potential SQL injection via dynamic string construction in cursor.execute(). Use parameterized queries instead.
+    metadata:
+      cwe: "CWE-89"
+      category: security
+    pattern-either:
+      - pattern: $CURSOR.execute($X + $Y, ...)
+      - pattern: $CURSOR.execute(f"...", ...)
+      - pattern: $CURSOR.execute($FMT % $ARG, ...)
+      - pattern: $CURSOR.execute($FMT.format(...), ...)
+      - pattern: $CURSOR.executemany($X + $Y, ...)
+      - pattern: $CURSOR.executemany(f"...", ...)
+
+  - id: patchguard.python.unsafe-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: Unsafe dynamic code execution via eval() or exec().
+    metadata:
+      cwe: "CWE-95"
+      category: security
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: patchguard.python.hardcoded-secret
+    languages: [python]
+    severity: WARNING
+    message: Hardcoded secret or credential assigned to variable. Load secrets from environment variables instead.
+    metadata:
+      cwe: "CWE-798"
+      category: security
+    patterns:
+      - pattern: $VAR = "$VAL"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|pwd|secret|api_key|apikey|token|auth_token|access_key|private_key|client_secret).*
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: .+
+
+  - id: patchguard.python.command-injection
+    languages: [python]
+    severity: ERROR
+    message: OS command injection risk via shell=True or os.system(). Use subprocess with shell=False and shlex.split().
+    metadata:
+      cwe: "CWE-78"
+      category: security
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)
+      - pattern: subprocess.check_call(..., shell=True, ...)
+      - pattern: os.system(...)
+
+  - id: patchguard.python.weak-crypto-hash
+    languages: [python]
+    severity: WARNING
+    message: Weak cryptographic hash algorithm (MD5/SHA1). Use hashlib.sha256() instead.
+    metadata:
+      cwe: "CWE-327"
+      category: security
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+

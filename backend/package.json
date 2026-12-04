@@ -1,0 +1,10 @@
+{
+  "name": "patchguard-backend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "python -m uvicorn backend.main:app --app-dir .. --host 127.0.0.1 --port 8000 --reload",
+    "test": "python -m pytest tests/test_pipeline.py -v"
+  }
+}
+
